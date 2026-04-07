@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Noto+Kufi+Arabic:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Noto Kufi Arabic', sans-serif; margin: 0; }
+    .amiri { font-family: 'Amiri', serif; }
+    .card-flip { perspective: 1200px; }
+    .card-inner {
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .card-inner.flipped { transform: rotateY(180deg); }
+    .card-face {
+      backface-visibility: hidden;
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+      overflow-y: auto;
+    }
+    .card-back { transform: rotateY(180deg); }
+    .progress-dot { transition: all 0.3s; }
+    .progress-dot.active { transform: scale(1.3); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-in { animation: slideIn 0.4s ease-out; }
+    .scrollbar-thin::-webkit-scrollbar { width: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 2px; }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deep: '#0a1628',
+            surface: '#131f38',
+            gold: '#d4a853',
+            accent: '#3b82f6',
+            light: '#e8edf5'
+          }
+        }
+      }
+    }
+  </script>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-deep text-light overflow-hidden">
+  <div id="app" class="h-full w-full flex flex-col overflow-hidden">
+   <header class="px-4 pt-4 pb-2 text-center flex-shrink-0">
+    <h1 id="mainTitle" class="amiri text-2xl md:text-3xl font-bold text-gold">بطاقات سورة الأعلى</h1>
+   </header>
+   <main class="flex-1 flex flex-col items-center justify-center px-4 py-2 min-h-0">
+    <div class="card-flip w-full max-w-2xl" style="height: 60%;">
+     <div id="cardInner" class="card-inner w-full h-full cursor-pointer" onclick="flipCard()">
+      <div id="cardFront" class="card-face bg-surface border border-gold/20 flex flex-col items-center justify-center p-6 md:p-8 text-center scrollbar-thin"><span class="text-gold/60 text-xs mb-3" id="cardLabel">اضغط للإجابة</span>
+       <p id="questionText" class="amiri text-lg md:text-xl leading-relaxed text-light"></p>
+      </div>
+      <div id="cardBack" class="card-back card-face bg-gradient-to-br from-surface to-deep border border-gold/30 p-5 md:p-8 scrollbar-thin"><span class="text-gold/60 text-xs block text-center mb-3">الإجابة</span>
+       <div id="answerText" class="amiri text-base md:text-lg leading-loose text-light/90"></div>
+      </div>
+     </div>
+    </div>
+    <div class="flex items-center gap-4 mt-4 flex-shrink-0"><button onclick="prevCard()" class="w-10 h-10 rounded-full bg-surface border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/10 transition"> <i data-lucide="chevron-right" style="width:20px;height:20px"></i> </button> <span id="counter" class="text-gold/70 text-sm font-mono min-w-[60px] text-center"></span> <button onclick="nextCard()" class="w-10 h-10 rounded-full bg-surface border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/10 transition"> <i data-lucide="chevron-left" style="width:20px;height:20px"></i> </button>
+    </div>
+    <div id="progressDots" class="flex gap-1.5 mt-3 flex-wrap justify-center max-w-md"></div>
+   </main>
+  </div>
+  <script>
+const allCards = [
+    // أسئلة كتاب المعهد المقرر
+    {q:'ما معنى ﴿سَبِّحِ﴾؟ ولِمَن الخطاب؟ وما مفعول ﴿خَلَقَ﴾؟ وما المراد من ﴿فَسَوَّى﴾؟',a:`<b>معنى سَبِّحِ:</b> نزِّه الله عن كل ما لا يليق به.<br><br><b>الخطاب:</b> موجه للنبي ﷺ والمؤمنين عموماً.<br><br><b>مفعول خَلَقَ:</b> الإنسان أو الخلق بعموم.<br><br><b>المراد من فَسَوَّى:</b> عدَّله وجعله متناسق الأعضاء بكمال.`},{q:'ما ﴿الْمَرْعَى﴾؟ وما معنى ﴿أَحْوَى﴾؟ وما معنى ﴿سَنُقْرِئُكَ﴾؟ وما مفعوله الثاني؟',a:`<b>الْمَرْعَى:</b> المرعى والعشب الذي ترعاه الماشية.<br><br><b>أَحْوَى:</b> أسود لينة، يقال أحوى للأسود الشديد من الخضرة.<br><br><b>سَنُقْرِئُكَ:</b> سنعلمك وسنجعلك تقرأ.<br><br><b>المفعول الثاني:</b> القرآن (الكتاب المنزل عليك).`},{q:'ما المراد باليُسرى؟ وما جواب الشرط في ﴿فَذَكِّرْ إِن نَّفَعَتِ الذِّكْرَى﴾؟',a:`<b>اليُسرى:</b> الطريق الميسَّر، الهداية والتوفيق للخير.<br><br><b>جواب الشرط:</b> محذوف تقديره (فذكِّر) أي استمع إلى التذكير، أو فلا عليك إن لم ينفع.`},{q:'مَن المراد بـ ﴿الْأَشْقَى﴾؟ وما معنى ﴿النَّارَ الْكُبْرَى﴾؟ وما المراد من التزكِّي؟ وما مفعول ﴿فَصَلَّى﴾؟',a:`<b>الْأَشْقَى:</b> الكافر المكذب، أبو جهل بالخصوص أو كل كافر عموماً.<br><br><b>النَّارَ الْكُبْرَى:</b> جهنم العظيمة الشديدة حرها.<br><br><b>التزكِّي:</b> التطهر من الأدناس والرذائل والشرك.<br><br><b>مفعول فَصَلَّى:</b> محذوف تقديره (فصلى لله) أو (فصلى) بمعنى الدعاء.`},{q:'اذكر القراءات الواردة في قوله: ﴿بَلْ تُؤْثِرُونَ الْحَيَاةَ الدُّنْيَا﴾ مع توجيه كل قراءة.',a:`<b>القراءة الأولى (تُؤْثِرُونَ):</b> من الإيثار بمعنى التفضيل والاختيار.<br><br><b>القراءة الثانية (تُؤْتُونَ):</b> من الإتيان بمعنى الذهاب إليها والإقبال عليها.<br><br>كلا المعنيين متقاربان في الدلالة على تفضيل الحياة الدنيا على الآخرة.`},
+    // أسئلة امتحانات السنوات السابقة - أكمل
+    {q:'أكمل: المراد بالعُلُوِّ في قوله: ﴿الأَعْلَى﴾ ...........',a:`المراد بالعُلُوِّ في قوله: ﴿الأَعْلَى﴾ <b>القهر والاقتدار لا بمعنى العُلُوِّ في المكان لأن الله منزه عن المكان والجهة</b>.`},{q:'أكمل: ﴿وَالَّذِي قَدَّرَ فَهَدَى﴾ أي: ...........',a:`﴿وَالَّذِي قَدَّرَ فَهَدَى﴾ أي: <b>قدَّر لكل حيوان ما يصلحه، فهداه إليه وعَرَّفَهُ به</b>.`},{q:'أكمل: معنى ﴿فَجَعَلَهُ غُثَاءً﴾ ........... ومعنى ﴿أَحْوَى﴾ ...........',a:`معنى ﴿فَجَعَلَهُ غُثَاءً﴾ <b>يابساً هشيماً</b> ومعنى ﴿أَحْوَى﴾ <b>أسود</b>.`},{q:'أكمل: قوله: ﴿وَنُيَسِّرُكَ لِلْيُسْرَى﴾ معطوف على ........... وقوله: ﴿إِلا مَا شَاءَ اللَّهُ﴾ ...........',a:`قوله: ﴿وَنُيَسِّرُكَ لِلْيُسْرَى﴾ معطوف على <b>قوله: ﴿سَنُقْرِئُكَ﴾</b> وقوله: ﴿إِلا مَا شَاءَ اللَّهُ﴾ <b>جملة معترضة بين المعطوف والمعطوف عليه</b>.`},{q:'أكمل: قوله: ﴿مَن تَزَكَّى﴾ أي: ...........',a:`قوله: ﴿مَن تَزَكَّى﴾ أي: <b>تطهر من الشرك، أو تطهر لـ الصلاة، أو أدى الزكاة، على وزن تَفَعَّلَ من الزكاة</b>.`},
+    // أسئلة بلاغة
+    {q:'وضِّح السر البلاغي في: ﴿الْجَهْرَ وَمَا يَخْفَى﴾',a:`<b>السر البلاغي:</b> طباق (تضاد) بين الجهر والخفاء، يدل على أن الله يعلم كل شيء ظاهره وباطنه.`},{q:'وضِّح السر البلاغي في: ﴿لا يَمُوتُ فِيهَا وَلا يَحْيَى﴾',a:`<b>السر البلاغي:</b> طباق (تضاد) بين الموت والحياة، يصور معاناة أهل النار بعدم الموت للراحة وعدم الحياة الطيبة.`},{q:'وضِّح السر البلاغي في: ﴿سَيَذَّكَّرُ مَن يَخْشَى (١٠) وَيَتَجَنَّبُهَا الْأَشْقَى﴾',a:`<b>السر البلاغي:</b> التقابل والتضاد بين موقف الخاشي وموقف الأشقى، وتأكيد أن الذكرى تنفع من يخاف الله ولا تنفع الشقي.`},{q:'وضِّح السر البلاغي في حذف المفعول: ﴿الَّذِي خَلَقَ فَسَوَّى﴾ و ﴿وَالَّذِي قَدَّرَ فَهَدَى﴾',a:`<b>السر البلاغي:</b> الحذف لتعظيم الفعل وتعميم الدلالة، وليعم كل مخلوق وكل مقدَّر مهدى إليه، ولاختصار العبارة.`}
+];
+
+let currentIndex = 0;
+let isFlipped = false;
+
+const defaultConfig = {main_title:'بطاقات سورة الأعلى',background_color:'#0a1628',surface_color:'#131f38',text_color:'#e8edf5',gold_color:'#d4a853',accent_color:'#3b82f6',font_family:'Noto Kufi Arabic',font_size:16};
+
+function renderCard(){const card=allCards[currentIndex];const inner=document.getElementById('cardInner');inner.classList.remove('flipped');isFlipped=false;document.getElementById('questionText').innerHTML=card.q;document.getElementById('answerText').innerHTML=card.a;document.getElementById('counter').textContent=`${currentIndex+1} / ${allCards.length}`;const dots=document.getElementById('progressDots');dots.innerHTML='';allCards.forEach((_, i)=>{const d=document.createElement('div');d.className=`progress-dot w-2 h-2 rounded-full transition-all ${i===currentIndex?'bg-gold active':'bg-gold/20'}`;d.onclick=()=>{currentIndex=i;isFlipped=false;renderCard();};d.style.cursor='pointer';dots.appendChild(d);});}
+
+function flipCard(){const inner=document.getElementById('cardInner');isFlipped=!isFlipped;inner.classList.toggle('flipped',isFlipped);}
+
+function nextCard(){currentIndex=(currentIndex+1)%allCards.length;isFlipped=false;renderCard();}
+
+function prevCard(){currentIndex=(currentIndex-1+allCards.length)%allCards.length;isFlipped=false;renderCard();}
+
+function applyConfig(config){const title=document.getElementById('mainTitle');title.textContent=config.main_title||defaultConfig.main_title;const font=config.font_family||defaultConfig.font_family;const baseSize=config.font_size||defaultConfig.font_size;title.style.fontFamily=`${font}, Amiri, serif`;title.style.fontSize=`${baseSize*1.8}px`;document.body.style.backgroundColor=config.background_color||defaultConfig.background_color;document.body.style.color=config.text_color||defaultConfig.text_color;document.querySelectorAll('.card-face').forEach(el=>{el.style.borderColor=(config.gold_color||defaultConfig.gold_color)+'33';});document.getElementById('cardFront').style.backgroundColor=config.surface_color||defaultConfig.surface_color;}
+
+renderCard();lucide.createIcons();
+
+window.elementSdk.init({defaultConfig,onConfigChange:async(config)=>{applyConfig(config);},mapToCapabilities:(config)=>({recolorables:[{get:()=>config.background_color||defaultConfig.background_color,set:(v)=>{config.background_color=v;window.elementSdk.setConfig({background_color:v});}},{get:()=>config.surface_color||defaultConfig.surface_color,set:(v)=>{config.surface_color=v;window.elementSdk.setConfig({surface_color:v});}},{get:()=>config.text_color||defaultConfig.text_color,set:(v)=>{config.text_color=v;window.elementSdk.setConfig({text_color:v});}},{get:()=>config.gold_color||defaultConfig.gold_color,set:(v)=>{config.gold_color=v;window.elementSdk.setConfig({gold_color:v});}},{get:()=>config.accent_color||defaultConfig.accent_color,set:(v)=>{config.accent_color=v;window.elementSdk.setConfig({accent_color:v});}}],borderables:[],fontEditable:{get:()=>config.font_family||defaultConfig.font_family,set:(v)=>{config.font_family=v;window.elementSdk.setConfig({font_family:v});}},fontSizeable:{get:()=>config.font_size||defaultConfig.font_size,set:(v)=>{config.font_size=v;window.elementSdk.setConfig({font_size:v});}}}),mapToEditPanelValues:(config)=>new Map([['main_title',config.main_title||defaultConfig.main_title]])});
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e8c136f14a5e1f9',t:'MTc3NTU5NjgyMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
